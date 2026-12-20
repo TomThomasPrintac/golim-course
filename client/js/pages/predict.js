@@ -356,7 +356,7 @@ function showNotFound() {
 // ---------- אתחול ----------
 
 async function init() {
-  if (!UI.requireUser()) return;
+  if (!(await UI.requireUser())) return;
 
   const id = Number(UI.param('match'));
   if (!Number.isInteger(id) || id <= 0) {

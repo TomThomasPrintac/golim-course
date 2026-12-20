@@ -1041,3 +1041,73 @@
     gap: 24px;
   }
 }
+
+/* טופס הזנת תוצאה בכלי הבדיקה */
+.result-form {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+}
+
+.result-score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.result-form > .btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.link-btn--danger {
+  justify-self: center;
+  color: var(--red);
+}
+
+.terms-check {
+  margin-top: 14px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+
+.fine-print a {
+  color: inherit;
+}
+
+/* ================= תנאי שימוש ומדיניות פרטיות ================= */
+
+.page--reading {
+  max-width: var(--content-width);
+}
+
+.legal section {
+  display: grid;
+  gap: 8px;
+}
+
+.legal h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.legal ul {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+
+.footer-note a {
+  color: inherit;
+}

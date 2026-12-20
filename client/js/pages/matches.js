@@ -200,7 +200,7 @@ function handleOnlyUnpredicted() {
 }
 
 async function init() {
-  if (!UI.requireUser()) return;
+  if (!(await UI.requireUser())) return;
 
   els.tabs.forEach((button) => button.addEventListener('click', handleTabClick));
   els.chips.addEventListener('click', handleChipClick);

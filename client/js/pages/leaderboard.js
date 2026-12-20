@@ -144,7 +144,7 @@ function handleSearch() {
 }
 
 async function init() {
-  if (!UI.requireUser()) return;
+  if (!(await UI.requireUser())) return;
 
   els.chips.addEventListener('click', handleChipClick);
   els.periods.forEach((button) => button.addEventListener('click', handlePeriodClick));

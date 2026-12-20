@@ -1,0 +1,21 @@
+{
+  "name": "golim-course",
+  "version": "3.0.0",
+  "description": "גולים — ניחוש תוצאות כדורגל בליגות פרטיות. פרויקט הקורס בניית מערכות מבוססות WEB, אוניברסיטת בן-גוריון.",
+  "private": true,
+  "main": "server/src/server.js",
+  "scripts": {
+    "start": "node server/src/server.js",
+    "dev": "node --watch server/src/server.js",
+    "reset-db": "node server/db/reset.js",
+    "test": "node --test \"server/test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0"
+  }
+}

@@ -1,5 +1,5 @@
 /*
- * profile.js — עמוד הפרופיל: עריכת שם, סטטיסטיקה, היסטוריית ניחושים, חוקי הניקוד וכלי בדיקה.
+ * profile.js — עמוד הפרופיל: עריכת שם, סטטיסטיקה, היסטוריית ניחושים, חוקי הניקוד, כלי בדיקה ומחיקת חשבון.
  */
 
 const els = {
@@ -13,11 +13,20 @@ const els = {
   stats: document.getElementById('stats'),
   history: document.getElementById('history'),
   rulesBody: document.getElementById('rules-body'),
+  resultForm: document.getElementById('result-form'),
+  resultMatch: document.getElementById('result-match'),
+  resultHome: document.getElementById('result-home'),
+  resultAway: document.getElementById('result-away'),
+  resultHomeLabel: document.getElementById('result-home-label'),
+  resultAwayLabel: document.getElementById('result-away-label'),
+  resultEmpty: document.getElementById('result-empty'),
   kickoffSoon: document.getElementById('kickoff-soon-btn'),
-  reset: document.getElementById('reset-btn'),
   demoResult: document.getElementById('demo-result'),
   logout: document.getElementById('logout-btn'),
+  deleteAccount: document.getElementById('delete-account-btn'),
 };
+
+let awaitingResult = []; // משחקים שהתחילו ועדיין אין להם תוצאה (לטופס הזנת התוצאה)
 
 // ---------- פרטים אישיים ----------
 
@@ -121,45 +130,91 @@ function renderRules() {
 
 // ---------- כלי בדיקה ----------
 
-function handleKickoffSoon() {
-  const match = Api.demo.kickoffSoon();
-  if (!match) {
-    els.demoResult.textContent = 'אין משחקים פתוחים.';
-    return;
+/** ממלא את רשימת המשחקים בטופס הזנת התוצאה. */
+function renderResultForm(matches) {
+  awaitingResult = matches.filter((match) => !match.result && getMatchStatus(match) !== 'open');
+  els.resultForm.hidden = awaitingResult.length === 0;
+  els.resultEmpty.hidden = awaitingResult.length > 0;
+  els.resultMatch.replaceChildren(...awaitingResult.map((match) =>
+    UI.el('option', { value: match.id }, `${match.home.name}–${match.away.name}`)));
+  updateResultLabels();
+}
+
+/** שמות הקבוצות מעל שדות התוצאה מתחלפים לפי המשחק שנבחר. */
+function updateResultLabels() {
+  const match = awaitingResult.find((item) => item.id === Number(els.resultMatch.value));
+  if (!match) return;
+  els.resultHomeLabel.textContent = match.home.name;
+  els.resultAwayLabel.textContent = match.away.name;
+  UI.clearFieldError(els.resultHome);
+  UI.clearFieldError(els.resultAway);
+}
+
+async function handleResultSubmit(event) {
+  event.preventDefault();
+  const match = awaitingResult.find((item) => item.id === Number(els.resultMatch.value));
+  if (!match) return;
+
+  UI.clearFieldError(els.resultHome);
+  UI.clearFieldError(els.resultAway);
+  const home = Validation.goals(els.resultHome.value, match.home.name);
+  const away = Validation.goals(els.resultAway.value, match.away.name);
+  if (!home.valid) UI.setFieldError(els.resultHome, home.error);
+  if (!away.valid) UI.setFieldError(els.resultAway, away.error);
+  if (!home.valid || !away.valid) return;
+
+  const button = els.resultForm.querySelector('[type="submit"]');
+  UI.setBusy(button, true, 'שומר…');
+  try {
+    const { scoredPredictions } = await Api.demo.setResult(match.id, home.value, away.value);
+    els.demoResult.textContent =
+      `התוצאה נשמרה: ${match.home.name} ${ltr(`${home.value}–${away.value}`)} ${match.away.name}. ` +
+      `השרת חישב נקודות ל-${scoredPredictions} ניחושים.`;
+    els.resultHome.value = '';
+    els.resultAway.value = '';
+    await loadProfileData(); // הסטטיסטיקה וההיסטוריה מתעדכנות לפי הנקודות החדשות
+  } catch (error) {
+    els.demoResult.textContent = UI.errorMessage(error);
+  } finally {
+    UI.setBusy(button, false);
   }
-  els.demoResult.replaceChildren(
-    `${match.home.name}–${match.away.name} ייפתח בעוד דקה. `,
-    UI.el('a', { href: `predict.html?match=${match.id}` }, 'פתח את עמוד הניחוש שלו'));
 }
 
-function handleReset() {
-  if (!window.confirm('למחוק את כל נתוני הדמו מהדפדפן (חשבונות, ניחושים וליגות)?')) return;
-  Api.demo.reset();
-  location.replace('index.html');
+async function handleKickoffSoon() {
+  try {
+    const match = await Api.demo.kickoffSoon();
+    els.demoResult.replaceChildren(
+      `${match.home.name}–${match.away.name} ייפתח בעוד דקה. `,
+      UI.el('a', { href: `predict.html?match=${match.id}` }, 'פתח את עמוד הניחוש שלו'));
+  } catch (error) {
+    els.demoResult.textContent = UI.errorMessage(error);
+  }
 }
 
-function handleLogout() {
-  Api.logout();
-  location.replace('index.html');
+// ---------- התנתקות ומחיקת חשבון ----------
+
+async function handleLogout() {
+  try {
+    await Api.logout();
+  } finally {
+    location.replace('index.html');
+  }
+}
+
+async function handleDeleteAccount() {
+  if (!window.confirm('למחוק את החשבון? כל הניחושים והחברות בליגות יימחקו, ואי אפשר לשחזר אותם.')) return;
+  try {
+    await Api.deleteAccount();
+    location.replace('index.html');
+  } catch (error) {
+    UI.toast(UI.errorMessage(error), 'error');
+  }
 }
 
 // ---------- אתחול ----------
 
-async function init() {
-  const user = UI.requireUser();
-  if (!user) return;
-
-  renderIdentity(user);
-  renderRules();
-
-  els.editBtn.addEventListener('click', () => toggleNameForm(els.nameForm.hidden));
-  els.cancelName.addEventListener('click', () => toggleNameForm(false));
-  els.nameForm.addEventListener('submit', handleNameSubmit);
-  els.nameInput.addEventListener('input', () => UI.clearFieldError(els.nameInput));
-  els.kickoffSoon.addEventListener('click', handleKickoffSoon);
-  els.reset.addEventListener('click', handleReset);
-  els.logout.addEventListener('click', handleLogout);
-
+/** טוען מהשרת את המשחקים והדירוג, ומציג סטטיסטיקה, היסטוריה וטופס תוצאה. */
+async function loadProfileData() {
   try {
     const [matches, board] = await Promise.all([
       Api.getMatches(),
@@ -171,9 +226,32 @@ async function init() {
       .map((match) => calcPoints(match.myPrediction, match.result, match.stage));
     renderStats(summarizeScores(scored), me ? me.rank : null);
     renderHistory(matches);
+    renderResultForm(matches);
   } catch (error) {
     UI.toast(UI.errorMessage(error), 'error');
   }
+}
+
+async function init() {
+  const user = await UI.requireUser();
+  if (!user) return;
+
+  renderIdentity(user);
+  renderRules();
+
+  els.editBtn.addEventListener('click', () => toggleNameForm(els.nameForm.hidden));
+  els.cancelName.addEventListener('click', () => toggleNameForm(false));
+  els.nameForm.addEventListener('submit', handleNameSubmit);
+  els.nameInput.addEventListener('input', () => UI.clearFieldError(els.nameInput));
+  els.resultForm.addEventListener('submit', handleResultSubmit);
+  els.resultMatch.addEventListener('change', updateResultLabels);
+  els.resultHome.addEventListener('input', () => UI.clearFieldError(els.resultHome));
+  els.resultAway.addEventListener('input', () => UI.clearFieldError(els.resultAway));
+  els.kickoffSoon.addEventListener('click', handleKickoffSoon);
+  els.logout.addEventListener('click', handleLogout);
+  els.deleteAccount.addEventListener('click', handleDeleteAccount);
+
+  await loadProfileData();
 }
 
 init();

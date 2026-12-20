@@ -24,6 +24,7 @@ const registerEls = {
   password: document.getElementById('reg-password'),
   rules: document.getElementById('reg-password-rules'),
   confirm: document.getElementById('reg-confirm'),
+  terms: document.getElementById('reg-terms'),
   error: document.getElementById('register-error'),
 };
 
@@ -134,7 +135,14 @@ async function handleRegister(event) {
   const emailCheck = fields[1][1];
   if (emailCheck.suggestion) showSuggestion(emailCheck.suggestion);
 
-  const firstInvalid = fields.find(([, check]) => !check.valid);
+  // אישור תנאי השימוש ומדיניות הפרטיות — חובה
+  const termsCheck = registerEls.terms.checked
+    ? { valid: true }
+    : { valid: false, error: 'כדי להירשם צריך לאשר את תנאי השימוש ומדיניות הפרטיות' };
+  if (termsCheck.valid) UI.clearFieldError(registerEls.terms);
+  else UI.setFieldError(registerEls.terms, termsCheck.error);
+
+  const firstInvalid = [...fields, [registerEls.terms, termsCheck]].find(([, check]) => !check.valid);
   if (firstInvalid) {
     firstInvalid[0].focus();
     return;
@@ -145,7 +153,7 @@ async function handleRegister(event) {
   const button = forms.register.querySelector('[type="submit"]');
   UI.setBusy(button, true, 'יוצר חשבון…');
   try {
-    await Api.register({ name, email, password });
+    await Api.register({ name, email, password, acceptTerms: true });
     goToApp();
   } catch (error) {
     // אימייל שכבר רשום — השגיאה שייכת לשדה האימייל. שאר השגיאות מוצגות מעל הכפתור.
@@ -162,10 +170,11 @@ async function handleRegister(event) {
 
 // ---------- אתחול ----------
 
-function init() {
-  const user = Api.currentUser();
-  if (user && user.name) {
-    goToApp(); // כבר מחובר
+async function init() {
+  // כבר מחובר? ממשיכים ישר לאפליקציה. (אם השרת לא זמין — נשארים בעמוד הכניסה.)
+  const user = await Api.currentUser().catch(() => null);
+  if (user) {
+    goToApp();
     return;
   }
 
@@ -186,6 +195,7 @@ function init() {
   registerEls.suggestion.addEventListener('click', applySuggestion);
   registerEls.password.addEventListener('input', updatePasswordRules);
   registerEls.confirm.addEventListener('input', () => UI.clearFieldError(registerEls.confirm));
+  registerEls.terms.addEventListener('change', () => UI.clearFieldError(registerEls.terms));
 
   loginEls.email.focus();
 }

@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
-  <script src="js/data.js" defer></script>
   <script src="js/scoring.js" defer></script>
   <script src="js/validation.js" defer></script>
   <script src="js/api.js" defer></script>
@@ -104,22 +103,52 @@
 
         <section class="card demo-tools" aria-labelledby="demo-title">
           <h2 id="demo-title" class="card-title">🧪 כלי בדיקה</h2>
-          <p class="muted">לבדיקת מקרי קצה בגרסת הדמו.</p>
+          <p class="muted">באפליקציה האמיתית התוצאות מגיעות משירות נתוני ספורט. כאן אפשר להזין תוצאת סיום בעצמך, והשרת מחשב את הנקודות של כל הניחושים למשחק.</p>
+
+          <form id="result-form" class="result-form" novalidate hidden>
+            <label for="result-match">משחק שהתחיל ואין לו עדיין תוצאה</label>
+            <select id="result-match" name="match"></select>
+            <div class="result-score">
+              <div>
+                <label for="result-home" id="result-home-label">בית</label>
+                <input id="result-home" name="home" type="text" inputmode="numeric" maxlength="2" dir="ltr"
+                       autocomplete="off" aria-describedby="result-home-error">
+                <p class="field-error" id="result-home-error" aria-live="polite"></p>
+              </div>
+              <div>
+                <label for="result-away" id="result-away-label">חוץ</label>
+                <input id="result-away" name="away" type="text" inputmode="numeric" maxlength="2" dir="ltr"
+                       autocomplete="off" aria-describedby="result-away-error">
+                <p class="field-error" id="result-away-error" aria-live="polite"></p>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--secondary btn--sm">שמור תוצאה וחשב נקודות</button>
+          </form>
+          <p id="result-empty" class="hint" hidden>אין כרגע משחקים שהתחילו בלי תוצאה.</p>
+
           <div class="form-actions">
-            <button type="button" id="kickoff-soon-btn" class="btn btn--secondary btn--sm">משחק שנסגר בעוד דקה</button>
-            <button type="button" id="reset-btn" class="btn btn--ghost btn--sm">איפוס כל נתוני הדמו</button>
+            <button type="button" id="kickoff-soon-btn" class="btn btn--ghost btn--sm">משחק שנסגר בעוד דקה</button>
           </div>
           <p id="demo-result" class="demo-result" aria-live="polite"></p>
         </section>
 
+        <section class="card" aria-labelledby="legal-title">
+          <h2 id="legal-title" class="card-title">מידע</h2>
+          <ul class="link-list">
+            <li><a href="terms.html">תנאי שימוש</a></li>
+            <li><a href="privacy.html">מדיניות פרטיות</a></li>
+          </ul>
+        </section>
+
         <button type="button" id="logout-btn" class="btn btn--danger btn--block">התנתקות</button>
+        <button type="button" id="delete-account-btn" class="link-btn link-btn--danger">מחיקת החשבון שלי</button>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <p>גולים · פרויקט בקורס "בניית מערכות מבוססות WEB" · אוניברסיטת בן-גוריון בנגב, 2026</p>
-    <p class="footer-note">גרסת דמו: הנתונים נשמרים בדפדפן שלך בלבד</p>
+    <p class="footer-note">גרסת הקורס של גולים · <a href="terms.html">תנאי שימוש</a> · <a href="privacy.html">מדיניות פרטיות</a></p>
   </footer>
 </body>
 </html>

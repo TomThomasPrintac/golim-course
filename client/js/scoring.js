@@ -77,3 +77,9 @@ function summarizeScores(scored) {
   }
   return summary;
 }
+
+// בצד השרת (Node.js) הקובץ נטען עם require: השרת מחשב את הנקודות עם אותם חוקים בדיוק.
+// בדפדפן אין module, והשורה לא עושה כלום.
+if (typeof module !== 'undefined') {
+  module.exports = { DOUBLE_LABEL, STAGES, HIT_LABELS, calcPoints, getMatchStatus, summarizeScores };
+}

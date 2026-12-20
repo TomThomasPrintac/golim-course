@@ -142,3 +142,9 @@ const Validation = {
     return { valid: true, value };
   },
 };
+
+// בצד השרת (Node.js) הקובץ נטען עם require, כך שאותן בדיקות בדיוק רצות בדפדפן ובשרת.
+// בדפדפן אין module, והשורה לא עושה כלום.
+if (typeof module !== 'undefined') {
+  module.exports = { Validation, ltr, MAX_GOALS, NAME_MAX, LEAGUE_NAME_MAX, PASSWORD_MAX };
+}

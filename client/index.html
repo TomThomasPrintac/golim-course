@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
-  <script src="js/data.js" defer></script>
   <script src="js/scoring.js" defer></script>
   <script src="js/validation.js" defer></script>
   <script src="js/api.js" defer></script>
@@ -105,17 +104,25 @@
                maxlength="64" aria-describedby="reg-confirm-error">
         <p class="field-error" id="reg-confirm-error" aria-live="polite"></p>
 
+        <label class="check terms-check">
+          <input id="reg-terms" name="acceptTerms" type="checkbox" aria-describedby="reg-terms-error">
+          <span>קראתי ואני מסכים/ה ל<a href="terms.html" target="_blank">תנאי השימוש</a>
+            ול<a href="privacy.html" target="_blank">מדיניות הפרטיות</a></span>
+        </label>
+        <p class="field-error" id="reg-terms-error" aria-live="polite"></p>
+
         <p class="form-error" id="register-error" role="alert"></p>
         <button type="submit" class="btn btn--primary btn--block">יצירת חשבון</button>
       </form>
     </section>
 
-    <p class="fine-print"><bdi dir="ltr">16+</bdi> · חינם · ללא הימורים</p>
+    <p class="fine-print"><bdi dir="ltr">16+</bdi> · חינם · ללא הימורים ·
+      <a href="terms.html">תנאי שימוש</a> · <a href="privacy.html">מדיניות פרטיות</a></p>
   </main>
 
   <footer class="site-footer">
     <p>גולים · פרויקט בקורס "בניית מערכות מבוססות WEB" · אוניברסיטת בן-גוריון בנגב, 2026</p>
-    <p class="footer-note">גרסת דמו: הנתונים נשמרים בדפדפן שלך בלבד</p>
+    <p class="footer-note">גרסת הקורס של גולים · <a href="terms.html">תנאי שימוש</a> · <a href="privacy.html">מדיניות פרטיות</a></p>
   </footer>
 </body>
 </html>

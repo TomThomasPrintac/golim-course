@@ -139,7 +139,7 @@ async function handleJoin(event) {
 // ---------- אתחול ----------
 
 async function init() {
-  if (!UI.requireUser()) return;
+  if (!(await UI.requireUser())) return;
 
   els.createForm.addEventListener('submit', handleCreate);
   els.nameInput.addEventListener('input', updateNameCount);

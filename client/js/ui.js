@@ -26,10 +26,19 @@ const UI = {
     return element;
   },
 
-  /** עמודים שדורשים התחברות. מחזיר את המשתמש, או מעביר למסך הכניסה ומחזיר null. */
-  requireUser() {
-    const user = Api.currentUser();
-    if (!user || !user.name) {
+  /**
+   * עמודים שדורשים התחברות: שואל את השרת מי מחובר.
+   * מחזיר את המשתמש, או מעביר למסך הכניסה ומחזיר null.
+   */
+  async requireUser() {
+    let user;
+    try {
+      user = await Api.currentUser();
+    } catch (error) {
+      UI.toast(UI.errorMessage(error), 'error'); // למשל: השרת לא רץ
+      return null;
+    }
+    if (!user) {
       location.replace('index.html');
       return null;
     }
